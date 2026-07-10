@@ -12,6 +12,7 @@ const HELP = `gitgotchi — a codebase Tamagotchi in your terminal.
 Usage:
   gitgotchi               meet your pet (one-shot status)
   gitgotchi watch [-i s]  live view, refreshing every 60s (min 10)
+  gitgotchi card [-o p]   export a share card SVG (--png needs sharp)
   gitgotchi --version     print the version
   gitgotchi --help        show this help
 
@@ -48,6 +49,20 @@ export async function main(argv: string[], io: Io = { out: console.log }): Promi
       await watch(repoPath, intervalOf(rest));
       return 0;
     }
+    case 'card': {
+      const { basename } = await import('node:path');
+      const { load } = await import('./state/store.js');
+      const { exportCard } = await import('./share/export.js');
+      const clock = Date.now;
+      const state = await load(repoPath, clock);
+      const res = await exportCard(
+        state,
+        { repoName: basename(repoPath), clock, seed: state.history.at(-1)?.timestamp ?? 0 },
+        { out: outOf(rest), png: rest.includes('--png') },
+      );
+      res.messages.forEach(io.out);
+      return 0;
+    }
     default:
       io.out(`Not sure what "${cmd}" means. Try: gitgotchi --help`);
       return 0;
@@ -58,6 +73,11 @@ function intervalOf(args: string[]): number {
   const i = args.findIndex((a) => a === '--interval' || a === '-i');
   const raw = i >= 0 ? Number(args[i + 1]) : 60;
   return Number.isFinite(raw) && raw > 0 ? raw : 60;
+}
+
+function outOf(args: string[]): string | undefined {
+  const i = args.findIndex((a) => a === '--out' || a === '-o');
+  return i >= 0 ? args[i + 1] : undefined;
 }
 
 // Only run when invoked directly, not when imported by tests.
