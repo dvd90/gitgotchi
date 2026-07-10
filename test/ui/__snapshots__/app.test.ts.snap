@@ -1,0 +1,33 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`App > one-shot render snapshot (no color) 1`] = `
+"Byte · kid · day 12
+  ______
+ / u u \\
+|   ~   |
+ \\______/
+  |    |
+Byte counts the TODOs and loses its place around forty.
+
+health   ████████░░  82
+hunger   █████░░░░░  45
+hygiene  ██░░░░░░░░  20
+social   ██████████  95"
+`;
+
+exports[`non-TTY plain render > snapshot 1`] = `
+"Byte · kid · day 12
+
+  ______  
+ / u u \\  
+|   ~   | 
+ \\______/ 
+  |    |  
+
+Byte counts the TODOs and loses its place around forty.
+
+health   ████████░░  82
+hunger   █████░░░░░  45
+hygiene  ██░░░░░░░░  20
+social   ██████████  95"
+`;

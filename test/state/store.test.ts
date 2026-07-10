@@ -33,7 +33,11 @@ describe('store', () => {
   it('round trips: save → load → deep equal', async () => {
     const repo = await makeRepo();
     const original = await load(repo, clock);
-    const mutated: PetState = { ...original, name: 'Pixel', lifetime: { ...original.lifetime, checkIns: 7 } };
+    const mutated: PetState = {
+      ...original,
+      name: 'Pixel',
+      lifetime: { ...original.lifetime, checkIns: 7 },
+    };
     await save(repo, mutated);
     expect(await load(repo, clock)).toEqual(mutated);
   });

@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { afterEach, describe, expect, it, vi } from 'vitest';
-import { run } from '../src/cli.js';
+import { describe, expect, it } from 'vitest';
+import { main } from '../src/cli.js';
 
 const version = (
   JSON.parse(readFileSync(fileURLToPath(new URL('../package.json', import.meta.url)), 'utf8')) as {
@@ -9,25 +9,28 @@ const version = (
   }
 ).version;
 
-describe('cli run()', () => {
-  afterEach(() => vi.restoreAllMocks());
+const capture = () => {
+  const lines: string[] = [];
+  return { io: { out: (l: string) => lines.push(l) }, lines };
+};
 
-  it('prints the package.json version for --version and exits 0', () => {
-    const log = vi.spyOn(console, 'log').mockImplementation(() => {});
-    expect(run(['--version'])).toBe(0);
-    expect(log).toHaveBeenCalledWith(version);
+describe('cli main()', () => {
+  it('prints the package.json version for --version and returns 0', async () => {
+    const { io, lines } = capture();
+    expect(await main(['--version'], io)).toBe(0);
+    expect(lines).toEqual([version]);
   });
 
-  it('prints help with no args and exits 0', () => {
-    const log = vi.spyOn(console, 'log').mockImplementation(() => {});
-    expect(run([])).toBe(0);
-    expect(log.mock.calls[0]?.[0]).toContain('Usage:');
+  it('prints help for --help', async () => {
+    const { io, lines } = capture();
+    expect(await main(['--help'], io)).toBe(0);
+    expect(lines[0]).toContain('Usage:');
   });
 
-  it('handles an unknown flag with one friendly line and exits 0', () => {
-    const log = vi.spyOn(console, 'log').mockImplementation(() => {});
-    expect(run(['--wat'])).toBe(0);
-    expect(log).toHaveBeenCalledTimes(1);
-    expect(log.mock.calls[0]?.[0]).toContain('--wat');
+  it('handles an unknown command with one friendly line and returns 0', async () => {
+    const { io, lines } = capture();
+    expect(await main(['--wat'], io)).toBe(0);
+    expect(lines).toHaveLength(1);
+    expect(lines[0]).toContain('--wat');
   });
 });

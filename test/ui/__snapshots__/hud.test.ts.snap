@@ -1,0 +1,8 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`Hud rendering > no-color snapshot 1`] = `
+"health   ████████░░  82
+hunger   █████░░░░░  45
+hygiene  ██░░░░░░░░  20
+social   ██████████  95"
+`;

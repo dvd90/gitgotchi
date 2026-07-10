@@ -1,0 +1,41 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`sprite data invariants > snapshot: kid, every mood, idle frame 1`] = `
+{
+  "content": "  ______  
+ / o o \\  
+|   -   | 
+ \\______/ 
+  |    |  ",
+  "critical": "  ______  
+ / x x \\  
+|   _   | 
+ \\______/ 
+  |    |  ",
+  "grubby": "  ______  
+ / u u \\  
+|   ~   | 
+ \\______/ 
+  |    |  ",
+  "hungry": "  ______  
+ / O O \\  
+|   o   | 
+ \\______/ 
+  |    |  ",
+  "lonely": "  ______  
+ / . . \\  
+|   .   | 
+ \\______/ 
+  |    |  ",
+  "sick": "  ______  
+ / @ @ \\  
+|   ~   | 
+ \\______/ 
+  |    |  ",
+  "thriving": "  ______  
+ / ^ ^ \\  
+|  \\_/  | 
+ \\______/ 
+  |    |  ",
+}
+`;

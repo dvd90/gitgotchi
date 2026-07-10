@@ -10,26 +10,67 @@ const pkg = JSON.parse(
 const HELP = `gitgotchi — a codebase Tamagotchi in your terminal.
 
 Usage:
-  gitgotchi            meet your pet (one-shot status)
-  gitgotchi --version  print the version
-  gitgotchi --help     show this help`;
+  gitgotchi               meet your pet (one-shot status)
+  gitgotchi watch [-i s]  live view, refreshing every 60s (min 10)
+  gitgotchi --version     print the version
+  gitgotchi --help        show this help
 
-export function run(argv: string[]): number {
-  const arg = argv[0];
-  if (arg === '--version' || arg === '-v') {
-    console.log(pkg.version);
+Your pet reflects the repo: fresh commits feed it, failing CI makes it
+sick, stale branches make it lonely. It never blocks and never nags.`;
+
+export interface Io {
+  out: (line: string) => void;
+}
+
+/** Parse args and dispatch. Never exits non-zero (ambient principle). */
+export async function main(argv: string[], io: Io = { out: console.log }): Promise<number> {
+  const [cmd, ...rest] = argv;
+
+  if (cmd === '--version' || cmd === '-v') {
+    io.out(pkg.version);
     return 0;
   }
-  if (arg === '--help' || arg === '-h' || arg === undefined) {
-    console.log(HELP);
+  if (cmd === '--help' || cmd === '-h') {
+    io.out(HELP);
     return 0;
   }
-  // Ambient principle: never exit non-zero, never lecture.
-  console.log(`Not sure what "${arg}" means. Try: gitgotchi --help`);
-  return 0;
+
+  const repoPath = process.cwd();
+  switch (cmd) {
+    case undefined:
+    case 'status': {
+      const { oneShot } = await import('./ui/launch.js');
+      await oneShot(repoPath);
+      return 0;
+    }
+    case 'watch': {
+      const { watch } = await import('./ui/launch.js');
+      await watch(repoPath, intervalOf(rest));
+      return 0;
+    }
+    default:
+      io.out(`Not sure what "${cmd}" means. Try: gitgotchi --help`);
+      return 0;
+  }
+}
+
+function intervalOf(args: string[]): number {
+  const i = args.findIndex((a) => a === '--interval' || a === '-i');
+  const raw = i >= 0 ? Number(args[i + 1]) : 60;
+  return Number.isFinite(raw) && raw > 0 ? raw : 60;
 }
 
 // Only run when invoked directly, not when imported by tests.
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  process.exitCode = run(process.argv.slice(2));
+  main(process.argv.slice(2)).then(
+    (code) => {
+      process.exitCode = code;
+    },
+    (err: unknown) => {
+      // Errors reaching the user are one friendly line, never a stack trace.
+      console.log('Gitgotchi hit a snag and stepped back. Your repo is untouched.');
+      if (process.env.GITGOTCHI_DEBUG) console.error(err);
+      process.exitCode = 0;
+    },
+  );
 }
