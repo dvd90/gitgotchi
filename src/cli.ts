@@ -13,6 +13,9 @@ Usage:
   gitgotchi               meet your pet (one-shot status)
   gitgotchi watch [-i s]  live view, refreshing every 60s (min 10)
   gitgotchi card [-o p]   export a share card SVG (--png needs sharp)
+  gitgotchi init          name your pet
+  gitgotchi rename <name> rename your pet
+  gitgotchi --json        machine-readable state (for status bars)
   gitgotchi --version     print the version
   gitgotchi --help        show this help
 
@@ -37,6 +40,12 @@ export async function main(argv: string[], io: Io = { out: console.log }): Promi
   }
 
   const repoPath = process.cwd();
+  if (cmd === '--json') {
+    const { jsonDump } = await import('./commands.js');
+    io.out(JSON.stringify(await jsonDump(repoPath)));
+    return 0;
+  }
+
   switch (cmd) {
     case undefined:
     case 'status': {
@@ -61,6 +70,26 @@ export async function main(argv: string[], io: Io = { out: console.log }): Promi
         { out: outOf(rest), png: rest.includes('--png') },
       );
       res.messages.forEach(io.out);
+      return 0;
+    }
+    case 'rename': {
+      const name = rest[0];
+      if (!name) {
+        io.out('Usage: gitgotchi rename <name>');
+        return 0;
+      }
+      const { renamePet } = await import('./commands.js');
+      const pet = await renamePet(repoPath, name);
+      io.out(`Your pet is now ${pet.name}.`);
+      return 0;
+    }
+    case 'init': {
+      const { initPet } = await import('./commands.js');
+      const { createInterface } = await import('node:readline/promises');
+      const rl = createInterface({ input: process.stdin, output: process.stdout });
+      const ask = async (q: string, suggested: string) => rl.question(`${q} [${suggested}]: `);
+      const pet = await initPet(repoPath, { ask }).finally(() => rl.close());
+      io.out(`Say hi to ${pet.name}.`);
       return 0;
     }
     default:

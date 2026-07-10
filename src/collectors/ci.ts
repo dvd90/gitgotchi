@@ -1,6 +1,5 @@
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
-import { Octokit } from '@octokit/rest';
 import { simpleGit } from 'simple-git';
 import type { RepoSignals } from './types.js';
 
@@ -31,6 +30,8 @@ export async function collectCi(
     const slug = await deps.slug(repoPath);
     if (!slug) return null; // no HTTP call
 
+    // Lazy-load octokit only when we actually have a token + remote (cold-start win).
+    const { Octokit } = await import('@octokit/rest');
     const octokit = new Octokit({ auth: token, request: { fetch: deps.fetch } });
     const { data: repo } = await octokit.rest.repos.get(slug);
     const { data } = await octokit.rest.actions.listWorkflowRunsForRepo({

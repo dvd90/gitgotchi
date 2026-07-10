@@ -2,10 +2,28 @@
   "name": "gitgotchi",
   "version": "0.1.0",
   "description": "A codebase Tamagotchi that lives in your terminal.",
+  "keywords": [
+    "git",
+    "tamagotchi",
+    "cli",
+    "tui",
+    "ink",
+    "developer-tools"
+  ],
   "type": "module",
   "bin": {
     "gitgotchi": "dist/cli.js"
   },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/dvd90/gitgotchi.git"
+  },
+  "homepage": "https://github.com/dvd90/gitgotchi#readme",
   "engines": {
     "node": ">=20"
   },
@@ -15,7 +33,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "lint": "eslint . && prettier --check .",
-    "format": "prettier --write ."
+    "format": "prettier --write .",
+    "prepublishOnly": "npm run build"
   },
   "dependencies": {
     "@octokit/rest": "^22.0.1",
