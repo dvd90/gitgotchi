@@ -18,7 +18,7 @@ Formulas (v1):
 |---|------|----------------|-----------------|-------|-------|----------|-------------------|---------|---------|--------|--------|
 | 1 | pristine fresh repo | 10 | 0/0/0 | 0 | 0 | null | null | 100 | 100 | 100 | 100 |
 | 2 | boundary: exactly 2h | 120 | 0/0/0 | 0 | 0 | null | null | 100 | 100 | 100 | 100 |
-| 3 | boundary: 2h + 1min | 121 | 0/0/0 | 0 | 0 | null | null | <100 | 100 | 100 | <100 |
+| 3 | boundary: 2h + 1min | 121 | 0/0/0 | 0 | 0 | null | null | 99 | 100 | 100 | 100 |
 | 4 | boundary: exactly 7d | 10080 | 0/0/0 | 0 | 0 | null | null | 0 | 100 | 100 | 67 |
 | 5 | beyond 7d clamps | 20000 | 0/0/0 | 0 | 0 | null | null | 0 | 100 | 100 | 67 |
 | 6 | grubby | 30 | 10/4/2 | 0 | 0 | null | null | 100 | 44 | 100 | 81 |
@@ -29,7 +29,7 @@ Formulas (v1):
 | 11 | 0% coverage vs null differ | 30 | 0/0/0 | 0 | 0 | 0% | success/0 | 100 | 100 | 100 | 70 |
 | 12 | CI failing once | 30 | 0/0/0 | 0 | 0 | 80% | failure/1 | 100 | 100 | 100 | 54 |
 | 13 | fail streak caps at 3 | 30 | 0/0/0 | 0 | 0 | 80% | failure/9 | 100 | 100 | 100 | 4 |
-| 14 | everything is terrible | 20000 | 20/10/5 | 5 | 3 | 10% | failure/3 | 0 | 0 | 0 | 0 |
+| 14 | everything is terrible | 20000 | 20/10/5 | 5 | 3 | 10% | failure/3 | 0 | 0 | 15 | 0 |
 | 15 | coverage w/o CI | 30 | 0/0/0 | 0 | 0 | 50% | null | 100 | 100 | 100 | 85 |
 
 (Recompute expected values while writing the test; if a formula tweak changes them, update table + formula together in the same commit.)
