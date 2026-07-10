@@ -11,14 +11,15 @@ const BUCKETS: Array<{ key: keyof VitalStats; mood: Mood }> = [
 
 /** Pick a mood from vitals and a deterministic flavor line from the seed. Pure. */
 export function computeMood(vitals: VitalStats, seed: number): { mood: Mood; flavor: string } {
-  const values = Object.values(vitals);
-  const mood = bucket(vitals, values);
+  const mood = bucket(vitals);
   const lines = FLAVOR[mood];
   const flavor = lines[flavorIndex(seed, lines.length)]!;
   return { mood, flavor };
 }
 
-function bucket(vitals: VitalStats, values: number[]): Mood {
+function bucket(vitals: VitalStats): Mood {
+  // Explicit list rather than Object.values so it's robust to field reordering.
+  const values = BUCKETS.map((b) => vitals[b.key]);
   if (values.every((v) => v >= 85)) return 'thriving';
   if (values.every((v) => v >= 70)) return 'content';
   if (values.some((v) => v <= 15)) return 'critical';
