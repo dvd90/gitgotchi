@@ -15,8 +15,10 @@ jobs:
       - uses: actions/checkout@v4
       - uses: anthropics/claude-code-action@v1
         with:
-          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          track_progress: true
           prompt: |
-            Review this PR against the conventions in CLAUDE.md. Focus on TDD
-            (tests first), engine purity, collectors never throwing, and the
-            product principles. One milestone per PR.
+            Review this PR against the conventions in CLAUDE.md and post your
+            findings as a PR review comment. Focus on TDD (tests first), engine
+            purity, collectors never throwing, and the product principles.
+            One milestone per PR. If it looks good, say so briefly.
