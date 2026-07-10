@@ -96,6 +96,8 @@ function migrate(raw: unknown): unknown {
 }
 
 async function backup(file: string, bak: string): Promise<void> {
+  if (process.env.GITGOTCHI_DEBUG)
+    console.error(`[gitgotchi] state unreadable; backing up to ${bak}`);
   try {
     await copyFile(file, bak);
   } catch {

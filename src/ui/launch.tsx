@@ -1,8 +1,8 @@
 import { existsSync } from 'node:fs';
 import { basename } from 'node:path';
-import { render, useApp, useInput } from 'ink';
+import { render, useApp, useInput, type Key } from 'ink';
 import { useEffect, useState } from 'react';
-import { collectAndAdvance } from '../core/session.js';
+import { collectAndAdvance, startLoop } from '../core/session.js';
 import { statePaths } from '../state/store.js';
 import type { PetState } from '../state/types.js';
 import { App } from './App.js';
@@ -10,6 +10,11 @@ import { renderPlain } from './plain.js';
 
 const seedFor = (state: PetState): number => state.history.at(-1)?.timestamp ?? Date.now();
 const wantsColor = (): boolean => Boolean(process.stdout.isTTY) && !process.env.NO_COLOR;
+
+/** Watch-mode exit keys. Extracted so the Ctrl-C/q logic is unit-testable. */
+export function shouldQuit(input: string, key: Pick<Key, 'ctrl'>): boolean {
+  return input === 'q' || (key.ctrl && input === 'c');
+}
 
 /** `gitgotchi` — collect, advance, render once, exit. Non-TTY → plain block. */
 export async function oneShot(repoPath: string): Promise<void> {
@@ -47,7 +52,7 @@ export async function watch(repoPath: string, intervalSec: number): Promise<void
   await waitUntilExit();
 }
 
-function WatchApp({
+export function WatchApp({
   repoPath,
   intervalMs,
   clock,
@@ -62,20 +67,21 @@ function WatchApp({
   const [frame, setFrame] = useState<0 | 1>(0);
   const { exit } = useApp();
 
-  useInput((input) => {
-    if (input === 'q') exit();
+  // Ink puts stdin in raw mode, so Ctrl-C no longer raises SIGINT — handle it here.
+  useInput((input, key) => {
+    if (shouldQuit(input, key)) exit();
   });
 
   useEffect(() => {
-    const blink = setInterval(() => setFrame((f) => (f === 0 ? 1 : 0)), 800);
-    const refresh = setInterval(() => {
+    const stopBlink = startLoop(() => setFrame((f) => (f === 0 ? 1 : 0)), 800);
+    const stopRefresh = startLoop(() => {
       collectAndAdvance(repoPath, { clock })
         .then(setState)
         .catch(() => {});
     }, intervalMs);
     return () => {
-      clearInterval(blink);
-      clearInterval(refresh);
+      stopBlink();
+      stopRefresh();
     };
   }, [repoPath, intervalMs, clock]);
 
