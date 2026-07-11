@@ -2,26 +2,27 @@ import type { Mood, Stage } from '../../state/types.js';
 
 export type SpriteSet = [string, string]; // two frames: idle + blink/wobble
 
-// 3 chars each so faces line up. ASCII only — width math must match .length.
+// One glyph per eye + one for the mouth. All single-cell (box-drawing and
+// geometric glyphs are width 1), so frame width == string length holds.
 const EYES: Record<Mood, string> = {
-  thriving: '^ ^',
-  content: 'o o',
-  hungry: 'O O',
-  grubby: 'u u',
-  lonely: '. .',
-  sick: '@ @',
-  critical: 'x x',
+  thriving: '^',
+  content: '•',
+  hungry: '◕',
+  grubby: '◔',
+  lonely: '•',
+  sick: '@',
+  critical: 'x',
 };
 const MOUTH: Record<Mood, string> = {
-  thriving: '\\_/',
-  content: ' - ',
-  hungry: ' o ',
-  grubby: ' ~ ',
-  lonely: ' . ',
-  sick: ' ~ ',
-  critical: ' _ ',
+  thriving: '◡',
+  content: '◡',
+  hungry: 'o',
+  grubby: '~',
+  lonely: '⌣',
+  sick: '~',
+  critical: '~',
 };
-const BLINK = '- -';
+const BLINK = '-';
 
 /** Pad every row to the widest, join into one multiline frame. */
 function frame(rows: string[]): string {
@@ -29,30 +30,34 @@ function frame(rows: string[]): string {
   return rows.map((r) => r.padEnd(w)).join('\n');
 }
 
-function kid(eyes: string, mouth: string): string {
-  return frame(['  ______  ', ` / ${eyes} \\ `, `|  ${mouth}  |`, ' \\______/ ', '  |    |  ']);
+// Chunky kid with antennae + feet (also used for adult/elder in v1).
+function kid(e: string, m: string): string {
+  return frame([' ╭╮  ╭╮ ', '╭┴┴──┴┴╮', `│ ${e}  ${e} │`, `│  ${m}   │`, '╰─┬──┬─╯', '  ╵  ╵  ']);
 }
 
-function baby(eyes: string, mouth: string): string {
-  return frame([`  .--.  `, ` ( ${eyes} ) `, `  '${mouth}'  `]);
+// Rounder, footless just-hatched baby.
+function baby(e: string, m: string): string {
+  return frame([' ╭╮╭╮ ', '╭┴──┴╮', `│${e}  ${e}│`, `│ ${m}  │`, '╰────╯']);
 }
 
-function egg(shift: number): string {
-  const p = ' '.repeat(shift);
-  return frame([`${p} __ `, `${p}/  \\`, `${p}|  |`, `${p}\\__/`]);
+// Egg ignores mood; two frames give it a gentle shimmer.
+function egg(speckleRight: boolean): string {
+  return frame([' ╭──╮ ', speckleRight ? '╭╯ ··╮' : '╭╯·· ╮', '│    │', '╰╮  ╭╯', ' ╰──╯ ']);
 }
 
-function moodMap(build: (eyes: string, mouth: string) => string): Record<Mood, SpriteSet> {
+function moodMap(build: (e: string, m: string) => string): Record<Mood, SpriteSet> {
   const moods = Object.keys(EYES) as Mood[];
   return Object.fromEntries(
-    moods.map((m) => [m, [build(EYES[m], MOUTH[m]), build(BLINK, MOUTH[m])] as SpriteSet]),
+    moods.map((mood) => [
+      mood,
+      [build(EYES[mood], MOUTH[mood]), build(BLINK, MOUTH[mood])] as SpriteSet,
+    ]),
   ) as Record<Mood, SpriteSet>;
 }
 
-// Egg ignores mood: same sprite, a small wobble on the second frame.
-const eggSet: SpriteSet = [egg(1), egg(0)];
+const eggSet: SpriteSet = [egg(false), egg(true)];
 const eggMoods = Object.fromEntries(
-  (Object.keys(EYES) as Mood[]).map((m) => [m, eggSet]),
+  (Object.keys(EYES) as Mood[]).map((mood) => [mood, eggSet]),
 ) as Record<Mood, SpriteSet>;
 
 export const BYTE: Record<Stage, Record<Mood, SpriteSet>> = {
