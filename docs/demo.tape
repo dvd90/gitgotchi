@@ -1,5 +1,6 @@
-# Gitgotchi demo — record with vhs (https://github.com/charmbracelet/vhs):
-#   vhs docs/demo.tape   → docs/demo.gif
+# The committed docs/demo.gif is a rendered idle loop of the pet.
+# For a fuller recorded session, install vhs (https://github.com/charmbracelet/vhs)
+# and run:  vhs docs/demo.tape
 Output docs/demo.gif
 
 Set FontSize 20

@@ -2,11 +2,12 @@
 
 exports[`App > one-shot render snapshot (no color) 1`] = `
 "Byte · kid · day 12
-  ______
- / u u \\
-|   ~   |
- \\______/
-  |    |
+ ╭╮  ╭╮
+╭┴┴──┴┴╮
+│ ◔  ◔ │
+│  ~   │
+╰─┬──┬─╯
+  ╵  ╵
 Byte counts the TODOs and loses its place around forty.
 
 health   ████████░░  82
@@ -18,11 +19,12 @@ social   ██████████  95"
 exports[`non-TTY plain render > snapshot 1`] = `
 "Byte · kid · day 12
 
-  ______  
- / u u \\  
-|   ~   | 
- \\______/ 
-  |    |  
+ ╭╮  ╭╮ 
+╭┴┴──┴┴╮
+│ ◔  ◔ │
+│  ~   │
+╰─┬──┬─╯
+  ╵  ╵  
 
 Byte counts the TODOs and loses its place around forty.
 

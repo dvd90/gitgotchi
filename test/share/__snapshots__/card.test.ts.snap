@@ -7,7 +7,7 @@ exports[`buildCardSvg > snapshot per mood 1`] = `
   <rect x="0" y="0" width="12" height="630" fill="#3fb950" />
   <text x="80" y="90" font-size="52" font-weight="bold" fill="#c9d1d9">Byte</text>
   <text x="80" y="132" font-size="28" fill="#8b949e">kid · day 30 · gitgotchi</text>
-  <text y="230" font-size="46" fill="#3fb950" xml:space="preserve"><tspan x="80" dy="0">  ______  </tspan><tspan x="80" dy="54"> / o o \\  </tspan><tspan x="80" dy="54">|   -   | </tspan><tspan x="80" dy="54"> \\______/ </tspan><tspan x="80" dy="54">  |    |  </tspan></text>
+  <text y="230" font-size="46" fill="#3fb950" xml:space="preserve"><tspan x="80" dy="0"> ╭╮  ╭╮ </tspan><tspan x="80" dy="54">╭┴┴──┴┴╮</tspan><tspan x="80" dy="54">│ •  • │</tspan><tspan x="80" dy="54">│  ◡   │</tspan><tspan x="80" dy="54">╰─┬──┬─╯</tspan><tspan x="80" dy="54">  ╵  ╵  </tspan></text>
   <text x="80" y="560" font-size="28" fill="#c9d1d9">Byte counts the TODOs and loses its place around forty.</text>
   
       <text x="640" y="272" font-size="26" fill="#c9d1d9">health</text>
@@ -33,7 +33,7 @@ exports[`buildCardSvg > snapshot per mood 1`] = `
   <rect x="0" y="0" width="12" height="630" fill="#3fb950" />
   <text x="80" y="90" font-size="52" font-weight="bold" fill="#c9d1d9">Byte</text>
   <text x="80" y="132" font-size="28" fill="#8b949e">kid · day 30 · gitgotchi</text>
-  <text y="230" font-size="46" fill="#3fb950" xml:space="preserve"><tspan x="80" dy="0">  ______  </tspan><tspan x="80" dy="54"> / x x \\  </tspan><tspan x="80" dy="54">|   _   | </tspan><tspan x="80" dy="54"> \\______/ </tspan><tspan x="80" dy="54">  |    |  </tspan></text>
+  <text y="230" font-size="46" fill="#3fb950" xml:space="preserve"><tspan x="80" dy="0"> ╭╮  ╭╮ </tspan><tspan x="80" dy="54">╭┴┴──┴┴╮</tspan><tspan x="80" dy="54">│ x  x │</tspan><tspan x="80" dy="54">│  ~   │</tspan><tspan x="80" dy="54">╰─┬──┬─╯</tspan><tspan x="80" dy="54">  ╵  ╵  </tspan></text>
   <text x="80" y="560" font-size="28" fill="#c9d1d9">Byte counts the TODOs and loses its place around forty.</text>
   
       <text x="640" y="272" font-size="26" fill="#c9d1d9">health</text>
@@ -59,7 +59,7 @@ exports[`buildCardSvg > snapshot per mood 1`] = `
   <rect x="0" y="0" width="12" height="630" fill="#3fb950" />
   <text x="80" y="90" font-size="52" font-weight="bold" fill="#c9d1d9">Byte</text>
   <text x="80" y="132" font-size="28" fill="#8b949e">kid · day 30 · gitgotchi</text>
-  <text y="230" font-size="46" fill="#3fb950" xml:space="preserve"><tspan x="80" dy="0">  ______  </tspan><tspan x="80" dy="54"> / u u \\  </tspan><tspan x="80" dy="54">|   ~   | </tspan><tspan x="80" dy="54"> \\______/ </tspan><tspan x="80" dy="54">  |    |  </tspan></text>
+  <text y="230" font-size="46" fill="#3fb950" xml:space="preserve"><tspan x="80" dy="0"> ╭╮  ╭╮ </tspan><tspan x="80" dy="54">╭┴┴──┴┴╮</tspan><tspan x="80" dy="54">│ ◔  ◔ │</tspan><tspan x="80" dy="54">│  ~   │</tspan><tspan x="80" dy="54">╰─┬──┬─╯</tspan><tspan x="80" dy="54">  ╵  ╵  </tspan></text>
   <text x="80" y="560" font-size="28" fill="#c9d1d9">Byte counts the TODOs and loses its place around forty.</text>
   
       <text x="640" y="272" font-size="26" fill="#c9d1d9">health</text>
@@ -85,7 +85,7 @@ exports[`buildCardSvg > snapshot per mood 1`] = `
   <rect x="0" y="0" width="12" height="630" fill="#3fb950" />
   <text x="80" y="90" font-size="52" font-weight="bold" fill="#c9d1d9">Byte</text>
   <text x="80" y="132" font-size="28" fill="#8b949e">kid · day 30 · gitgotchi</text>
-  <text y="230" font-size="46" fill="#3fb950" xml:space="preserve"><tspan x="80" dy="0">  ______  </tspan><tspan x="80" dy="54"> / O O \\  </tspan><tspan x="80" dy="54">|   o   | </tspan><tspan x="80" dy="54"> \\______/ </tspan><tspan x="80" dy="54">  |    |  </tspan></text>
+  <text y="230" font-size="46" fill="#3fb950" xml:space="preserve"><tspan x="80" dy="0"> ╭╮  ╭╮ </tspan><tspan x="80" dy="54">╭┴┴──┴┴╮</tspan><tspan x="80" dy="54">│ ◕  ◕ │</tspan><tspan x="80" dy="54">│  o   │</tspan><tspan x="80" dy="54">╰─┬──┬─╯</tspan><tspan x="80" dy="54">  ╵  ╵  </tspan></text>
   <text x="80" y="560" font-size="28" fill="#c9d1d9">Byte counts the TODOs and loses its place around forty.</text>
   
       <text x="640" y="272" font-size="26" fill="#c9d1d9">health</text>
@@ -111,7 +111,7 @@ exports[`buildCardSvg > snapshot per mood 1`] = `
   <rect x="0" y="0" width="12" height="630" fill="#3fb950" />
   <text x="80" y="90" font-size="52" font-weight="bold" fill="#c9d1d9">Byte</text>
   <text x="80" y="132" font-size="28" fill="#8b949e">kid · day 30 · gitgotchi</text>
-  <text y="230" font-size="46" fill="#3fb950" xml:space="preserve"><tspan x="80" dy="0">  ______  </tspan><tspan x="80" dy="54"> / . . \\  </tspan><tspan x="80" dy="54">|   .   | </tspan><tspan x="80" dy="54"> \\______/ </tspan><tspan x="80" dy="54">  |    |  </tspan></text>
+  <text y="230" font-size="46" fill="#3fb950" xml:space="preserve"><tspan x="80" dy="0"> ╭╮  ╭╮ </tspan><tspan x="80" dy="54">╭┴┴──┴┴╮</tspan><tspan x="80" dy="54">│ •  • │</tspan><tspan x="80" dy="54">│  ⌣   │</tspan><tspan x="80" dy="54">╰─┬──┬─╯</tspan><tspan x="80" dy="54">  ╵  ╵  </tspan></text>
   <text x="80" y="560" font-size="28" fill="#c9d1d9">Byte counts the TODOs and loses its place around forty.</text>
   
       <text x="640" y="272" font-size="26" fill="#c9d1d9">health</text>
@@ -137,7 +137,7 @@ exports[`buildCardSvg > snapshot per mood 1`] = `
   <rect x="0" y="0" width="12" height="630" fill="#3fb950" />
   <text x="80" y="90" font-size="52" font-weight="bold" fill="#c9d1d9">Byte</text>
   <text x="80" y="132" font-size="28" fill="#8b949e">kid · day 30 · gitgotchi</text>
-  <text y="230" font-size="46" fill="#3fb950" xml:space="preserve"><tspan x="80" dy="0">  ______  </tspan><tspan x="80" dy="54"> / @ @ \\  </tspan><tspan x="80" dy="54">|   ~   | </tspan><tspan x="80" dy="54"> \\______/ </tspan><tspan x="80" dy="54">  |    |  </tspan></text>
+  <text y="230" font-size="46" fill="#3fb950" xml:space="preserve"><tspan x="80" dy="0"> ╭╮  ╭╮ </tspan><tspan x="80" dy="54">╭┴┴──┴┴╮</tspan><tspan x="80" dy="54">│ @  @ │</tspan><tspan x="80" dy="54">│  ~   │</tspan><tspan x="80" dy="54">╰─┬──┬─╯</tspan><tspan x="80" dy="54">  ╵  ╵  </tspan></text>
   <text x="80" y="560" font-size="28" fill="#c9d1d9">Byte counts the TODOs and loses its place around forty.</text>
   
       <text x="640" y="272" font-size="26" fill="#c9d1d9">health</text>
@@ -163,7 +163,7 @@ exports[`buildCardSvg > snapshot per mood 1`] = `
   <rect x="0" y="0" width="12" height="630" fill="#3fb950" />
   <text x="80" y="90" font-size="52" font-weight="bold" fill="#c9d1d9">Byte</text>
   <text x="80" y="132" font-size="28" fill="#8b949e">kid · day 30 · gitgotchi</text>
-  <text y="230" font-size="46" fill="#3fb950" xml:space="preserve"><tspan x="80" dy="0">  ______  </tspan><tspan x="80" dy="54"> / ^ ^ \\  </tspan><tspan x="80" dy="54">|  \\_/  | </tspan><tspan x="80" dy="54"> \\______/ </tspan><tspan x="80" dy="54">  |    |  </tspan></text>
+  <text y="230" font-size="46" fill="#3fb950" xml:space="preserve"><tspan x="80" dy="0"> ╭╮  ╭╮ </tspan><tspan x="80" dy="54">╭┴┴──┴┴╮</tspan><tspan x="80" dy="54">│ ^  ^ │</tspan><tspan x="80" dy="54">│  ◡   │</tspan><tspan x="80" dy="54">╰─┬──┬─╯</tspan><tspan x="80" dy="54">  ╵  ╵  </tspan></text>
   <text x="80" y="560" font-size="28" fill="#c9d1d9">Byte counts the TODOs and loses its place around forty.</text>
   
       <text x="640" y="272" font-size="26" fill="#c9d1d9">health</text>
