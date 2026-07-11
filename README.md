@@ -16,6 +16,12 @@ non-zero, never nags. The pet's face is the only feedback.
 npx gitgotchi
 ```
 
+## How to use — a 30-second tour
+
+<p align="center">
+  <img src="docs/usage.gif" alt="A walkthrough of the gitgotchi commands: check in, watch, how the repo drives the mood, and export a card" width="640" />
+</p>
+
 ## Contents
 
 - [Quick start](#quick-start)
