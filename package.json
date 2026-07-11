@@ -1,6 +1,6 @@
 {
   "name": "gitgotchi",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "A codebase Tamagotchi that lives in your terminal.",
   "keywords": [
     "git",

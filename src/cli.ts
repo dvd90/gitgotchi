@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { readFileSync } from 'node:fs';
+import { readFileSync, realpathSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 // ../package.json resolves the same from src/cli.ts (tsx) and dist/cli.js.
@@ -109,8 +109,22 @@ function outOf(args: string[]): string | undefined {
   return i >= 0 ? args[i + 1] : undefined;
 }
 
-// Only run when invoked directly, not when imported by tests.
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+/**
+ * True when this module is the process entry point — directly or through a bin
+ * symlink (how npx/global installs launch it). Resolving argv[1]'s real path is
+ * what makes the symlink case work; a bare URL compare silently no-ops there.
+ */
+export function isDirectRun(metaUrl: string, argv1: string | undefined): boolean {
+  if (!argv1) return false;
+  try {
+    return metaUrl === pathToFileURL(realpathSync(argv1)).href;
+  } catch {
+    return false;
+  }
+}
+
+// Run when invoked directly or through the bin symlink; stay silent when imported.
+if (isDirectRun(import.meta.url, process.argv[1])) {
   main(process.argv.slice(2)).then(
     (code) => {
       process.exitCode = code;

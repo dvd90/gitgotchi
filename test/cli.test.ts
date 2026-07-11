@@ -1,7 +1,10 @@
-import { readFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
-import { describe, expect, it } from 'vitest';
-import { main } from '../src/cli.js';
+import { mkdtemp, rm, symlink, writeFile } from 'node:fs/promises';
+import { readFileSync, realpathSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { afterEach, describe, expect, it } from 'vitest';
+import { isDirectRun, main } from '../src/cli.js';
 
 const version = (
   JSON.parse(readFileSync(fileURLToPath(new URL('../package.json', import.meta.url)), 'utf8')) as {
@@ -32,5 +35,28 @@ describe('cli main()', () => {
     expect(await main(['--wat'], io)).toBe(0);
     expect(lines).toHaveLength(1);
     expect(lines[0]).toContain('--wat');
+  });
+});
+
+describe('isDirectRun (entry-point detection)', () => {
+  const dirs: string[] = [];
+  afterEach(async () => {
+    await Promise.all(dirs.splice(0).map((d) => rm(d, { recursive: true, force: true })));
+  });
+
+  it('matches the real file and a symlink to it (how npx runs the bin)', async () => {
+    const dir = await mkdtemp(join(tmpdir(), 'gitgotchi-bin-'));
+    dirs.push(dir);
+    const real = join(dir, 'cli.js');
+    const link = join(dir, 'gitgotchi'); // like node_modules/.bin/gitgotchi
+    await writeFile(real, '// bin');
+    await symlink(real, link);
+    // Node sets import.meta.url to the module's real (symlink-resolved) path.
+    const metaUrl = pathToFileURL(realpathSync(real)).href;
+
+    expect(isDirectRun(metaUrl, real)).toBe(true);
+    expect(isDirectRun(metaUrl, link)).toBe(true); // the regression this guards
+    expect(isDirectRun(metaUrl, join(dir, 'other.js'))).toBe(false);
+    expect(isDirectRun(metaUrl, undefined)).toBe(false);
   });
 });
