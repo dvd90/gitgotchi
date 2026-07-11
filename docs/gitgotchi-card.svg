@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">
+  <rect width="1200" height="630" fill="#0d1117" />
+  <rect x="0" y="0" width="12" height="630" fill="#3fb950" />
+  <text x="80" y="90" font-size="52" font-weight="bold" fill="#c9d1d9">Byte</text>
+  <text x="80" y="132" font-size="28" fill="#8b949e">egg · day 0 · gitgotchi</text>
+  <text y="230" font-size="46" fill="#3fb950" xml:space="preserve"><tspan x="80" dy="0">  __ </tspan><tspan x="80" dy="54"> /  \</tspan><tspan x="80" dy="54"> |  |</tspan><tspan x="80" dy="54"> \__/</tspan></text>
+  <text x="80" y="560" font-size="28" fill="#c9d1d9">Byte naps. The repo is, frankly, acceptable.</text>
+  
+      <text x="640" y="272" font-size="26" fill="#c9d1d9">health</text>
+      <rect x="780" y="250" width="380" height="30" rx="6" fill="#21262d" />
+      <rect x="780" y="250" width="266" height="30" rx="6" fill="#3fb950" />
+      <text x="1176" y="273" font-size="24" fill="#8b949e">70</text>
+      <text x="640" y="336" font-size="26" fill="#c9d1d9">hunger</text>
+      <rect x="780" y="314" width="380" height="30" rx="6" fill="#21262d" />
+      <rect x="780" y="314" width="380" height="30" rx="6" fill="#3fb950" />
+      <text x="1176" y="337" font-size="24" fill="#8b949e">100</text>
+      <text x="640" y="400" font-size="26" fill="#c9d1d9">hygiene</text>
+      <rect x="780" y="378" width="380" height="30" rx="6" fill="#21262d" />
+      <rect x="780" y="378" width="380" height="30" rx="6" fill="#3fb950" />
+      <text x="1176" y="401" font-size="24" fill="#8b949e">100</text>
+      <text x="640" y="464" font-size="26" fill="#c9d1d9">social</text>
+      <rect x="780" y="442" width="380" height="30" rx="6" fill="#21262d" />
+      <rect x="780" y="442" width="380" height="30" rx="6" fill="#3fb950" />
+      <text x="1176" y="465" font-size="24" fill="#8b949e">100</text>
+  <text x="1120" y="600" font-size="22" fill="#8b949e" text-anchor="end">gitgotchi · gitgotchi</text>
+</svg>

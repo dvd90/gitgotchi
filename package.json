@@ -2,10 +2,28 @@
   "name": "gitgotchi",
   "version": "0.1.0",
   "description": "A codebase Tamagotchi that lives in your terminal.",
+  "keywords": [
+    "git",
+    "tamagotchi",
+    "cli",
+    "tui",
+    "ink",
+    "developer-tools"
+  ],
   "type": "module",
   "bin": {
     "gitgotchi": "dist/cli.js"
   },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/dvd90/gitgotchi.git"
+  },
+  "homepage": "https://github.com/dvd90/gitgotchi#readme",
   "engines": {
     "node": ">=20"
   },
@@ -15,18 +33,31 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "lint": "eslint . && prettier --check .",
-    "format": "prettier --write ."
+    "format": "prettier --write .",
+    "prepublishOnly": "npm run build"
   },
   "dependencies": {
     "@octokit/rest": "^22.0.1",
+    "ink": "^5.2.1",
+    "react": "^18.3.1",
     "simple-git": "^3.36.0",
     "zod": "^3.23.8"
+  },
+  "peerDependencies": {
+    "sharp": "^0.33.0"
+  },
+  "peerDependenciesMeta": {
+    "sharp": {
+      "optional": true
+    }
   },
   "devDependencies": {
     "@eslint/js": "^9.9.0",
     "@types/node": "^20.14.0",
+    "@types/react": "^18.3.31",
     "@vitest/coverage-v8": "^2.1.9",
     "eslint": "^9.9.0",
+    "ink-testing-library": "^4.0.0",
     "prettier": "^3.3.3",
     "tsx": "^4.19.0",
     "typescript": "^5.5.4",
