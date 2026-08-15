@@ -1,7 +1,7 @@
 import { existsSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { main } from '../src/cli.js';
 import type { PetState } from '../src/state/types.js';
 import { makeRepo, type Fixture } from './helpers/repo.js';
@@ -14,6 +14,20 @@ const capture = () => {
 /** Every assertion here runs main() end to end against a real git repo. */
 describe('cli end to end', () => {
   let repo: Fixture;
+
+  // `main()` imports its command modules lazily, so the first command in this
+  // file would otherwise pay for transforming the whole Ink/React tree —
+  // seconds on a cold Windows runner, inside a timed test. Pay it in a hook.
+  beforeAll(async () => {
+    await Promise.all([
+      import('../src/ui/launch.js'),
+      import('../src/commands.js'),
+      import('../src/core/session.js'),
+      import('../src/share/card.js'),
+      import('../src/share/export.js'),
+    ]);
+  });
+
   afterEach(async () => {
     await repo?.cleanup();
   });
