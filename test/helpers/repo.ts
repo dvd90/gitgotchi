@@ -31,6 +31,13 @@ export async function makeRepo(): Promise<Fixture> {
       PATH: process.env.PATH ?? '',
       HOME: process.env.HOME ?? '',
     };
+    // …but git on Windows cannot start without these.
+    if (process.platform === 'win32') {
+      for (const key of ['SystemRoot', 'TEMP', 'TMP', 'USERPROFILE', 'PATHEXT', 'ComSpec']) {
+        const value = process.env[key];
+        if (value) env[key] = value;
+      }
+    }
     if (date) {
       const iso = date.toISOString();
       env.GIT_AUTHOR_DATE = iso;

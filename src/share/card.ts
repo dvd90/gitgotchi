@@ -3,6 +3,7 @@ import { VITAL_ROWS } from '../ui/bars.js';
 import { computeMood } from '../engine/mood.js';
 import { ageDays } from '../ui/age.js';
 import { getSprite } from '../ui/sprites/index.js';
+import { stripControl } from '../state/name.js';
 import type { PetState } from '../state/types.js';
 
 // Social-card ratio. Deterministic: no timestamps, age from injected clock.
@@ -12,6 +13,8 @@ const BG = '#0d1117';
 const FG = '#c9d1d9';
 const MUTED = '#8b949e';
 const TRACK = '#21262d';
+// A card gets shared away from its repo, so it carries its own attribution.
+const HOME_URL = 'github.com/dvd90/gitgotchi';
 const SVG_COLOR: Record<'green' | 'yellow' | 'red', string> = {
   green: '#3fb950',
   yellow: '#d29922',
@@ -24,8 +27,26 @@ export interface CardMeta {
   seed: number;
 }
 
+/**
+ * Seed the card's flavor line from the pet's condition rather than from when
+ * you looked at it. A card is a file people commit and re-share, so an
+ * unchanged pet has to render identical bytes — seeding off the last check-in
+ * timestamp rewrote the flavor line on every run.
+ */
+export function cardSeed(state: PetState): number {
+  const { health, hunger, hygiene, social } = state.vitals;
+  const key = `${state.stage}|${state.mood}|${health}|${hunger}|${hygiene}|${social}`;
+  let hash = 2166136261; // FNV-1a, same as species picking
+  for (let i = 0; i < key.length; i++) {
+    hash ^= key.charCodeAt(i);
+    hash = Math.imul(hash, 16777619);
+  }
+  return hash >>> 0;
+}
+
+/** XML-escape and drop control bytes — the card's only text boundary. */
 function esc(s: string): string {
-  return s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+  return stripControl(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 }
 
 function truncate(s: string, max: number): string {
@@ -66,6 +87,7 @@ export function buildCardSvg(state: PetState, meta: CardMeta): string {
   <text y="230" font-size="46" fill="${accent}" xml:space="preserve">${spriteText}</text>
   <text x="80" y="560" font-size="28" fill="${FG}">${esc(truncate(flavor, 60))}</text>
   ${bars}
-  <text x="${W - 80}" y="600" font-size="22" fill="${MUTED}" text-anchor="end">gitgotchi · ${esc(repo)}</text>
+  <text x="80" y="600" font-size="22" fill="${accent}">npx gitgotchi</text>
+  <text x="${W - 80}" y="600" font-size="22" fill="${MUTED}" text-anchor="end">${esc(repo)} · ${esc(HOME_URL)}</text>
 </svg>`;
 }

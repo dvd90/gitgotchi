@@ -3,7 +3,7 @@ import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { buildCardSvg } from '../../src/share/card.js';
+import { buildCardSvg, cardSeed } from '../../src/share/card.js';
 import { exportCard, type SharpLike } from '../../src/share/export.js';
 import type { Mood, PetState } from '../../src/state/types.js';
 
@@ -35,6 +35,28 @@ describe('buildCardSvg', () => {
     expect(buildCardSvg(stateWith('content'), meta)).toBe(buildCardSvg(stateWith('content'), meta));
   });
 
+  describe('cardSeed', () => {
+    it('ignores when you looked, so an unchanged pet renders identical bytes', () => {
+      const pet = stateWith('content');
+      const monday = { ...pet, history: [{ timestamp: 1, vitals: pet.vitals, mood: pet.mood }] };
+      const tuesday = { ...pet, history: [{ timestamp: 2, vitals: pet.vitals, mood: pet.mood }] };
+
+      expect(cardSeed(monday)).toBe(cardSeed(tuesday));
+      expect(buildCardSvg(monday, { ...meta, seed: cardSeed(monday) })).toBe(
+        buildCardSvg(tuesday, { ...meta, seed: cardSeed(tuesday) }),
+      );
+    });
+
+    it('changes when the pet changes', () => {
+      const pet = stateWith('content');
+      expect(cardSeed(pet)).not.toBe(cardSeed({ ...pet, mood: 'sick' }));
+      expect(cardSeed(pet)).not.toBe(
+        cardSeed({ ...pet, vitals: { ...pet.vitals, health: pet.vitals.health - 1 } }),
+      );
+      expect(cardSeed(pet)).not.toBe(cardSeed({ ...pet, stage: 'adult' }));
+    });
+  });
+
   it('truncates long repo and pet names with an ellipsis', () => {
     const long = { ...meta, repoName: 'a'.repeat(60) };
     const state = { ...stateWith('content'), name: 'z'.repeat(60) };
@@ -48,6 +70,19 @@ describe('buildCardSvg', () => {
     const svg = buildCardSvg({ ...stateWith('content'), name: 'a<b>&"c' }, meta);
     expect(svg).not.toContain('<b>');
     expect(svg).toContain('&#60;'); // <
+  });
+
+  it('drops control bytes so a shared card carries no escape sequences', () => {
+    const esc = String.fromCharCode(27);
+    const svg = buildCardSvg({ ...stateWith('content'), name: `a${esc}[31mb` }, meta);
+    expect(svg).not.toContain(esc);
+  });
+
+  it('carries its own attribution and install line, since cards get shared', () => {
+    const svg = buildCardSvg(stateWith('content'), meta);
+    expect(svg).toContain('npx gitgotchi');
+    expect(svg).toContain('github.com/dvd90/gitgotchi');
+    expect(svg).toContain('gitgotchi'); // the repo it came from
   });
 });
 

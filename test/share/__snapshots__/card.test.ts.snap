@@ -26,7 +26,8 @@ exports[`buildCardSvg > snapshot per mood 1`] = `
       <rect x="780" y="442" width="380" height="30" rx="6" fill="#21262d" />
       <rect x="780" y="442" width="361" height="30" rx="6" fill="#3fb950" />
       <text x="1176" y="465" font-size="24" fill="#8b949e">95</text>
-  <text x="1120" y="600" font-size="22" fill="#8b949e" text-anchor="end">gitgotchi · gitgotchi</text>
+  <text x="80" y="600" font-size="22" fill="#3fb950">npx gitgotchi</text>
+  <text x="1120" y="600" font-size="22" fill="#8b949e" text-anchor="end">gitgotchi · github.com/dvd90/gitgotchi</text>
 </svg>",
   "critical": "<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">
   <rect width="1200" height="630" fill="#0d1117" />
@@ -52,7 +53,8 @@ exports[`buildCardSvg > snapshot per mood 1`] = `
       <rect x="780" y="442" width="380" height="30" rx="6" fill="#21262d" />
       <rect x="780" y="442" width="361" height="30" rx="6" fill="#3fb950" />
       <text x="1176" y="465" font-size="24" fill="#8b949e">95</text>
-  <text x="1120" y="600" font-size="22" fill="#8b949e" text-anchor="end">gitgotchi · gitgotchi</text>
+  <text x="80" y="600" font-size="22" fill="#3fb950">npx gitgotchi</text>
+  <text x="1120" y="600" font-size="22" fill="#8b949e" text-anchor="end">gitgotchi · github.com/dvd90/gitgotchi</text>
 </svg>",
   "grubby": "<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">
   <rect width="1200" height="630" fill="#0d1117" />
@@ -78,7 +80,8 @@ exports[`buildCardSvg > snapshot per mood 1`] = `
       <rect x="780" y="442" width="380" height="30" rx="6" fill="#21262d" />
       <rect x="780" y="442" width="361" height="30" rx="6" fill="#3fb950" />
       <text x="1176" y="465" font-size="24" fill="#8b949e">95</text>
-  <text x="1120" y="600" font-size="22" fill="#8b949e" text-anchor="end">gitgotchi · gitgotchi</text>
+  <text x="80" y="600" font-size="22" fill="#3fb950">npx gitgotchi</text>
+  <text x="1120" y="600" font-size="22" fill="#8b949e" text-anchor="end">gitgotchi · github.com/dvd90/gitgotchi</text>
 </svg>",
   "hungry": "<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">
   <rect width="1200" height="630" fill="#0d1117" />
@@ -104,7 +107,8 @@ exports[`buildCardSvg > snapshot per mood 1`] = `
       <rect x="780" y="442" width="380" height="30" rx="6" fill="#21262d" />
       <rect x="780" y="442" width="361" height="30" rx="6" fill="#3fb950" />
       <text x="1176" y="465" font-size="24" fill="#8b949e">95</text>
-  <text x="1120" y="600" font-size="22" fill="#8b949e" text-anchor="end">gitgotchi · gitgotchi</text>
+  <text x="80" y="600" font-size="22" fill="#3fb950">npx gitgotchi</text>
+  <text x="1120" y="600" font-size="22" fill="#8b949e" text-anchor="end">gitgotchi · github.com/dvd90/gitgotchi</text>
 </svg>",
   "lonely": "<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">
   <rect width="1200" height="630" fill="#0d1117" />
@@ -130,7 +134,8 @@ exports[`buildCardSvg > snapshot per mood 1`] = `
       <rect x="780" y="442" width="380" height="30" rx="6" fill="#21262d" />
       <rect x="780" y="442" width="361" height="30" rx="6" fill="#3fb950" />
       <text x="1176" y="465" font-size="24" fill="#8b949e">95</text>
-  <text x="1120" y="600" font-size="22" fill="#8b949e" text-anchor="end">gitgotchi · gitgotchi</text>
+  <text x="80" y="600" font-size="22" fill="#3fb950">npx gitgotchi</text>
+  <text x="1120" y="600" font-size="22" fill="#8b949e" text-anchor="end">gitgotchi · github.com/dvd90/gitgotchi</text>
 </svg>",
   "sick": "<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">
   <rect width="1200" height="630" fill="#0d1117" />
@@ -156,7 +161,8 @@ exports[`buildCardSvg > snapshot per mood 1`] = `
       <rect x="780" y="442" width="380" height="30" rx="6" fill="#21262d" />
       <rect x="780" y="442" width="361" height="30" rx="6" fill="#3fb950" />
       <text x="1176" y="465" font-size="24" fill="#8b949e">95</text>
-  <text x="1120" y="600" font-size="22" fill="#8b949e" text-anchor="end">gitgotchi · gitgotchi</text>
+  <text x="80" y="600" font-size="22" fill="#3fb950">npx gitgotchi</text>
+  <text x="1120" y="600" font-size="22" fill="#8b949e" text-anchor="end">gitgotchi · github.com/dvd90/gitgotchi</text>
 </svg>",
   "thriving": "<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">
   <rect width="1200" height="630" fill="#0d1117" />
@@ -182,7 +188,8 @@ exports[`buildCardSvg > snapshot per mood 1`] = `
       <rect x="780" y="442" width="380" height="30" rx="6" fill="#21262d" />
       <rect x="780" y="442" width="361" height="30" rx="6" fill="#3fb950" />
       <text x="1176" y="465" font-size="24" fill="#8b949e">95</text>
-  <text x="1120" y="600" font-size="22" fill="#8b949e" text-anchor="end">gitgotchi · gitgotchi</text>
+  <text x="80" y="600" font-size="22" fill="#3fb950">npx gitgotchi</text>
+  <text x="1120" y="600" font-size="22" fill="#8b949e" text-anchor="end">gitgotchi · github.com/dvd90/gitgotchi</text>
 </svg>",
 }
 `;

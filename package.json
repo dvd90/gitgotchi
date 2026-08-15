@@ -1,6 +1,6 @@
 {
   "name": "gitgotchi",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "description": "A codebase Tamagotchi that lives in your terminal.",
   "keywords": [
     "git",
@@ -24,6 +24,10 @@
     "url": "git+https://github.com/dvd90/gitgotchi.git"
   },
   "homepage": "https://github.com/dvd90/gitgotchi#readme",
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
   "engines": {
     "node": ">=20"
   },
@@ -34,7 +38,7 @@
     "test:watch": "vitest",
     "lint": "eslint . && prettier --check .",
     "format": "prettier --write .",
-    "prepublishOnly": "npm run build"
+    "prepack": "npm run build"
   },
   "dependencies": {
     "@octokit/rest": "^22.0.1",
@@ -64,5 +68,8 @@
     "typescript-eslint": "^8.0.0",
     "vitest": "^2.0.5"
   },
-  "license": "MIT"
+  "license": "MIT",
+  "bugs": {
+    "url": "https://github.com/dvd90/gitgotchi/issues"
+  }
 }

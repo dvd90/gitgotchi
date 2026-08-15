@@ -1,22 +1,68 @@
+import { createHash } from 'node:crypto';
+import { existsSync } from 'node:fs';
 import { copyFile, mkdir, readFile, rename as fsRename, writeFile } from 'node:fs/promises';
-import { join, resolve } from 'node:path';
+import { homedir } from 'node:os';
+import { basename, join, resolve } from 'node:path';
 import { pickSpecies } from '../engine/evolution.js';
 import { PetStateSchema } from './schemas.js';
 import type { PetState } from './types.js';
 
-const GITIGNORE_ENTRY = '.gitgotchi/';
+/** Only the env vars the state location depends on. */
+export type StateEnv = Partial<
+  Record<'GITGOTCHI_STATE_DIR' | 'XDG_STATE_HOME' | 'LOCALAPPDATA', string>
+>;
 
 export interface StatePaths {
   dir: string;
   file: string;
   tmp: string;
   bak: string;
+  /** Pre-0.2 location, inside the repo. Read for migration, never written. */
+  legacyFile: string;
 }
 
-export function statePaths(repoPath: string): StatePaths {
-  const dir = join(repoPath, '.gitgotchi');
+/**
+ * Root directory for every pet's state. State lives outside the repo so
+ * gitgotchi never writes into a working tree it is only meant to observe —
+ * which is also what makes it safe to run in CI.
+ */
+export function stateHome(env: StateEnv = process.env): string {
+  if (env.GITGOTCHI_STATE_DIR) return env.GITGOTCHI_STATE_DIR;
+  if (env.XDG_STATE_HOME) return join(env.XDG_STATE_HOME, 'gitgotchi');
+  if (process.platform === 'win32' && env.LOCALAPPDATA) return join(env.LOCALAPPDATA, 'gitgotchi');
+  return join(homedir(), '.local', 'state', 'gitgotchi');
+}
+
+/**
+ * Directory name for one repo: a readable basename plus a hash of the absolute
+ * path, so two checkouts named `api` never collide.
+ */
+export function repoSlot(repoPath: string): string {
+  const key = resolve(repoPath);
+  const hash = createHash('sha256').update(key).digest('hex').slice(0, 12);
+  const label =
+    basename(key)
+      .replace(/[^a-zA-Z0-9._-]/g, '-')
+      .slice(0, 32) || 'repo';
+  return `${label}-${hash}`;
+}
+
+export function statePaths(repoPath: string, env: StateEnv = process.env): StatePaths {
+  const dir = join(stateHome(env), repoSlot(repoPath));
   const file = join(dir, 'state.json');
-  return { dir, file, tmp: `${file}.tmp`, bak: `${file}.bak` };
+  return {
+    dir,
+    file,
+    tmp: `${file}.tmp`,
+    bak: `${file}.bak`,
+    legacyFile: join(repoPath, '.gitgotchi', 'state.json'),
+  };
+}
+
+/** True when this repo already has a pet, in either location. */
+export function hasState(repoPath: string, env: StateEnv = process.env): boolean {
+  const { file, legacyFile } = statePaths(repoPath, env);
+  return existsSync(file) || existsSync(legacyFile);
 }
 
 /** A fresh egg. Species is deterministic per repo. */
@@ -43,13 +89,19 @@ export function newbornState(repoKey: string, clock: () => number): PetState {
  */
 export async function load(repoPath: string, clock: () => number): Promise<PetState> {
   const key = resolve(repoPath);
-  const { file, bak } = statePaths(repoPath);
+  const { file, bak, legacyFile } = statePaths(repoPath);
 
   let raw: string;
   try {
     raw = await readFile(file, 'utf8');
   } catch {
-    return newbornState(key, clock); // missing file/dir
+    // Pre-0.2 pets lived in the repo. Read one through once; the next save
+    // lands in the new home and the old file is left alone.
+    try {
+      raw = await readFile(legacyFile, 'utf8');
+    } catch {
+      return newbornState(key, clock); // missing in both locations
+    }
   }
 
   let parsed: unknown;
@@ -79,7 +131,6 @@ export async function save(
   await mkdir(dir, { recursive: true });
   await writeFile(tmp, JSON.stringify(state, null, 2));
   await rename(tmp, file);
-  await ensureGitignore(repoPath);
 }
 
 function migrate(raw: unknown): unknown {
@@ -103,22 +154,4 @@ async function backup(file: string, bak: string): Promise<void> {
   } catch {
     // best effort; degrade silently
   }
-}
-
-/** Append `.gitgotchi/` to the repo's .gitignore exactly once. Idempotent. */
-async function ensureGitignore(repoPath: string): Promise<void> {
-  const path = join(repoPath, '.gitignore');
-  let content = '';
-  try {
-    content = await readFile(path, 'utf8');
-  } catch {
-    // no .gitignore yet
-  }
-  const present = content.split('\n').some((l) => {
-    const t = l.trim();
-    return t === GITIGNORE_ENTRY || t === '.gitgotchi';
-  });
-  if (present) return;
-  const prefix = content === '' || content.endsWith('\n') ? content : `${content}\n`;
-  await writeFile(path, `${prefix}${GITIGNORE_ENTRY}\n`);
 }

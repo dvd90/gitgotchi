@@ -1,0 +1,7 @@
+# Check out LF everywhere. Windows runners default to autocrlf=true, which
+# rewrites every file to CRLF and makes `prettier --check` fail on all of them.
+* text=auto eol=lf
+
+# Sprites are width-sensitive art; never let a filter touch them.
+src/ui/sprites/*.ts -text
+*.gif binary
