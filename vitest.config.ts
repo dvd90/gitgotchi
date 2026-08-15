@@ -3,6 +3,7 @@ import { defineConfig } from 'vitest/config';
 export default defineConfig({
   esbuild: { jsx: 'automatic', jsxImportSource: 'react' },
   test: {
+    setupFiles: ['./test/setup.ts'],
     coverage: {
       provider: 'v8',
       include: ['src/**'],

@@ -11,7 +11,8 @@ Full product/architecture spec: `PLAN.md`. Milestones: `docs/milestones/`. Work 
 1. **Zero-config first run.** `npx gitgotchi` in any git repo must produce a living creature in under 5 seconds using only local signals (git + grep). CI and coverage are progressive enhancements.
 2. **Ambient, not nagging.** Never block, never exit non-zero because of repo state, never lecture. The pet's face is the only feedback mechanism.
 3. **The creature is the UI.** Sprite + one flavor line first; numbers second.
-4. **Local-first.** No accounts, no server, no telemetry. State lives in `.gitgotchi/state.json` (gitignored automatically).
+4. **Local-first and read-only.** No accounts, no server, no telemetry. Gitgotchi never writes into the repo it observes — state lives outside the working tree (`GITGOTCHI_STATE_DIR`, else `$XDG_STATE_HOME/gitgotchi/`, else `~/.local/state/gitgotchi/`, `%LOCALAPPDATA%` on Windows), keyed by a hash of the repo path. Pre-0.2 pets at `.gitgotchi/state.json` are read once for migration and never written.
+5. **One run, one check-in.** A single invocation ticks the pet exactly once; `--report` and `--card` are extra renderings of that tick, never extra ticks.
 
 ## Development process — TDD is mandatory
 

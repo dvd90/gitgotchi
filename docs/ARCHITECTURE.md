@@ -62,7 +62,17 @@ threshold.
 - `store.ts` — `load` validates and migrates; on corrupt/invalid input it copies
   the broken file to `state.json.bak` and returns a newborn. `save` writes
   `state.json.tmp` then `rename`s over the real file (atomic — a crash can never
-  leave partial JSON) and appends `.gitgotchi/` to `.gitignore` once.
+  leave partial JSON).
+  State lives **outside** the repo, so observing a repo never writes to it:
+  `GITGOTCHI_STATE_DIR`, else `$XDG_STATE_HOME/gitgotchi/`, else
+  `~/.local/state/gitgotchi/` (`%LOCALAPPDATA%\gitgotchi\` on Windows). Each repo
+  gets a `<basename>-<sha256(abs path)[0..12]>` slot, so two checkouts named
+  `api` never collide. A pre-0.2 `.gitgotchi/state.json` is read once for
+  migration and never written back.
+- `name.ts` — `safeName`/`stripControl` scrub control bytes out of anything a
+  user typed, at the persistence boundary and again at the SVG boundary. A pet
+  name is rendered into a terminal and into a shared card; neither should ever
+  see an escape sequence.
 - `history.ts` — a 50-entry snapshot ring buffer.
 
 ### `src/ui/` — the creature is the UI

@@ -1,0 +1,183 @@
+name: Gitgotchi
+description: Check in on your repo's pet and show it in the job summary. Read-only.
+author: dvd90
+
+branding:
+  icon: heart
+  color: green
+
+inputs:
+  path:
+    description: Repository directory to check in on.
+    required: false
+    default: .
+  version:
+    description: >
+      npm version spec to run (e.g. latest, 0.1.1). Use `local` to build and run
+      the copy of gitgotchi checked out with this action.
+    required: false
+    default: latest
+  cache:
+    description: >
+      Persist the pet between runs with actions/cache. Without it the pet is a
+      newborn egg on every run.
+    required: false
+    default: 'true'
+  summary:
+    description: Write the pet to the job summary.
+    required: false
+    default: 'true'
+  card:
+    description: >
+      Path to write the share-card SVG to. Empty means no card. The path is
+      resolved inside the workspace; nothing is committed.
+    required: false
+    default: ''
+  github-token:
+    description: >
+      Token for the CI collector. Needs `actions: read` only. Pass an empty
+      string to skip the CI signal entirely.
+    required: false
+    default: ${{ github.token }}
+
+outputs:
+  name:
+    description: The pet's name.
+    value: ${{ steps.checkin.outputs.name }}
+  species:
+    description: The pet's species.
+    value: ${{ steps.checkin.outputs.species }}
+  stage:
+    description: Life stage — egg, baby, kid, adult or elder.
+    value: ${{ steps.checkin.outputs.stage }}
+  mood:
+    description: Mood — thriving, content, hungry, grubby, lonely, sick or critical.
+    value: ${{ steps.checkin.outputs.mood }}
+  health:
+    description: Health, 0-100.
+    value: ${{ steps.checkin.outputs.health }}
+  hunger:
+    description: Hunger, 0-100.
+    value: ${{ steps.checkin.outputs.hunger }}
+  hygiene:
+    description: Hygiene, 0-100.
+    value: ${{ steps.checkin.outputs.hygiene }}
+  social:
+    description: Social, 0-100.
+    value: ${{ steps.checkin.outputs.social }}
+  report:
+    description: Path to the full state JSON for this run.
+    value: ${{ steps.checkin.outputs.report }}
+  card-path:
+    description: Workspace-relative path to the card SVG, or empty when no card was asked for.
+    value: ${{ steps.checkin.outputs.card-path }}
+
+runs:
+  using: composite
+  steps:
+    # State lives outside the repo, so a check-in never dirties the working tree.
+    - id: setup
+      shell: bash
+      run: |
+        set -euo pipefail
+        echo "state-dir=${RUNNER_TEMP}/gitgotchi-state" >> "$GITHUB_OUTPUT"
+        echo "report=${RUNNER_TEMP}/gitgotchi-report.json" >> "$GITHUB_OUTPUT"
+        echo "out=${RUNNER_TEMP}/gitgotchi-out.txt" >> "$GITHUB_OUTPUT"
+
+    - if: inputs.cache == 'true'
+      uses: actions/cache@v4
+      with:
+        path: ${{ steps.setup.outputs.state-dir }}
+        key: gitgotchi-state-${{ github.repository }}-${{ github.run_id }}
+        restore-keys: |
+          gitgotchi-state-${{ github.repository }}-
+
+    - id: build-local
+      if: inputs.version == 'local'
+      shell: bash
+      env:
+        ACTION_PATH: ${{ github.action_path }}
+      run: |
+        set -euo pipefail
+        npm ci --prefix "$ACTION_PATH"
+        npm run build --prefix "$ACTION_PATH"
+
+    # Inputs reach the shell through env, never through ${{ }} interpolation
+    # inside the script — an input is untrusted text, not code.
+    - id: checkin
+      shell: bash
+      env:
+        GITGOTCHI_STATE_DIR: ${{ steps.setup.outputs.state-dir }}
+        GITGOTCHI_GITHUB_TOKEN: ${{ inputs.github-token }}
+        REPO_PATH: ${{ inputs.path }}
+        VERSION: ${{ inputs.version }}
+        ACTION_PATH: ${{ github.action_path }}
+        REPORT: ${{ steps.setup.outputs.report }}
+        OUT: ${{ steps.setup.outputs.out }}
+        CARD: ${{ inputs.card }}
+      run: |
+        set -euo pipefail
+        mkdir -p "$GITGOTCHI_STATE_DIR"
+
+        # Keep the card inside the workspace: an input must not be able to
+        # write anywhere on the runner.
+        card_args=()
+        card_rel=""
+        if [ -n "$CARD" ]; then
+          case "$CARD" in
+            /* | *..*)
+              echo "::warning::card path must be relative and free of '..' — skipping the card" ;;
+            *)
+              card_rel="$CARD"
+              mkdir -p "$(dirname "$GITHUB_WORKSPACE/$CARD")"
+              card_args=(--card "$GITHUB_WORKSPACE/$CARD") ;;
+          esac
+        fi
+
+        if [ "$VERSION" = "local" ]; then
+          run_gitgotchi() { node "$ACTION_PATH/dist/cli.js" "$@"; }
+        else
+          run_gitgotchi() { npx -y "gitgotchi@$VERSION" "$@"; }
+        fi
+
+        # gitgotchi never exits non-zero, but never let it fail the job either.
+        # One invocation: block, JSON and card all come from the same check-in.
+        cd "$REPO_PATH"
+        run_gitgotchi --report "$REPORT" "${card_args[@]+"${card_args[@]}"}" > "$OUT" || true
+        echo "report=$REPORT" >> "$GITHUB_OUTPUT"
+        echo "out=$OUT" >> "$GITHUB_OUTPUT"
+        if [ -n "$card_rel" ] && [ -f "$GITHUB_WORKSPACE/$card_rel" ]; then
+          echo "card-path=$card_rel" >> "$GITHUB_OUTPUT"
+        fi
+
+        node -e '
+          const fs = require("fs");
+          const out = process.env.GITHUB_OUTPUT;
+          let s;
+          try { s = JSON.parse(fs.readFileSync(process.env.REPORT, "utf8")); }
+          catch { process.exit(0); }
+          const put = (k, v) => fs.appendFileSync(out, `${k}=${String(v)}\n`);
+          put("name", s.name);
+          put("species", s.species);
+          put("stage", s.stage);
+          put("mood", s.mood);
+          for (const k of ["health", "hunger", "hygiene", "social"]) put(k, s.vitals[k]);
+        '
+
+    - id: summary
+      if: inputs.summary == 'true'
+      shell: bash
+      env:
+        OUT: ${{ steps.checkin.outputs.out }}
+      run: |
+        set -euo pipefail
+        [ -s "$OUT" ] || exit 0
+        {
+          echo '### 🥚 Gitgotchi'
+          echo
+          echo '```'
+          cat "$OUT"
+          echo '```'
+          echo
+          echo '_Meet yours: `npx gitgotchi`_'
+        } >> "$GITHUB_STEP_SUMMARY"

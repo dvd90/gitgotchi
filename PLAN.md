@@ -24,7 +24,7 @@ This document is a Claude Code-ready build plan: architecture, data model, and s
 | Git access | `simple-git` | Battle-tested, promise-based |
 | CI/GitHub data | `@octokit/rest` (optional, token via `gh auth token` fallback) | Progressive enhancement |
 | Coverage parsing | Own parsers for `lcov.info` + `coverage-summary.json` | Two formats cover ~90% of JS/TS repos |
-| Config/state | `zod`-validated JSON at `.gitgotchi/state.json` | Schema-first, safe migrations |
+| Config/state | `zod`-validated JSON outside the repo (`GITGOTCHI_STATE_DIR` / `$XDG_STATE_HOME/gitgotchi/`) | Schema-first, safe migrations, never writes to the observed repo |
 | Share card | `satori` (JSX → SVG) + optional `sharp` (SVG → PNG) | No headless browser |
 | Tests | **Vitest** + ink-testing-library | Fast, TS-native |
 | Lint/format | ESLint + Prettier | Standard |
@@ -50,7 +50,7 @@ src/
     evolution.ts       # lifetime stats -> Species/Stage (pure)
     decay.ts           # time-since-last-check decay (pure)
   state/
-    store.ts           # load/save/migrate .gitgotchi/state.json (zod)
+    store.ts           # load/save/migrate state.json outside the repo (zod)
     history.ts         # ring buffer of last N snapshots
   ui/
     App.tsx            # Ink root: layout, refresh loop
@@ -154,7 +154,7 @@ Pure functions only. Table-driven tests.
 - **DoD:** 100% line coverage on `engine/` (it's pure — no excuse); running the engine twice on identical input is byte-identical.
 
 ### M3 — State store (½ day)
-- `store.ts`: load → zod-validate → migrate → save to `.gitgotchi/state.json`; auto-append to `.gitignore` on first run (ask nothing).
+- `store.ts`: load → zod-validate → migrate → save to a per-repo slot outside the working tree (`GITGOTCHI_STATE_DIR`, else `$XDG_STATE_HOME/gitgotchi/`, else `~/.local/state/gitgotchi/`). A pre-0.2 `.gitgotchi/state.json` is read once for migration and never written back.
 - `history.ts`: ring buffer of 50 snapshots.
 - Tests: missing file → newborn state; corrupt JSON → backup to `.bak` + newborn (never crash, never silently overwrite); schemaVersion bump path.
 - **DoD:** kill -9 during save can't corrupt state (write-to-temp + atomic rename, tested).

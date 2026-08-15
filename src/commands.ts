@@ -1,16 +1,17 @@
 import { basename } from 'node:path';
 import { collectAndAdvance, type SessionOpts } from './core/session.js';
+import { safeName } from './state/name.js';
 import { load, save } from './state/store.js';
 import type { PetState } from './state/types.js';
 
-/** Set the pet's name and persist. */
+/** Set the pet's name and persist. Unusable names keep the current one. */
 export async function renamePet(
   repoPath: string,
   name: string,
   clock: () => number = Date.now,
 ): Promise<PetState> {
   const state = await load(repoPath, clock);
-  const next: PetState = { ...state, name: name.trim() || state.name };
+  const next: PetState = { ...state, name: safeName(name) || state.name };
   await save(repoPath, next);
   return next;
 }

@@ -1,0 +1,61 @@
+name: Action smoke
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # the pet reads commit history
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - id: pet
+        uses: ./
+        with:
+          version: local
+          card: gitgotchi-card.svg
+          cache: 'false' # a fresh egg every run keeps the assertions stable
+
+      - name: the action produced a live pet
+        shell: bash
+        env:
+          STAGE: ${{ steps.pet.outputs.stage }}
+          MOOD: ${{ steps.pet.outputs.mood }}
+          HEALTH: ${{ steps.pet.outputs.health }}
+          CARD: ${{ steps.pet.outputs.card-path }}
+        run: |
+          set -euo pipefail
+          [ -n "$STAGE" ] || { echo "no stage output"; exit 1; }
+          [ -n "$MOOD" ] || { echo "no mood output"; exit 1; }
+          case "$HEALTH" in ''|*[!0-9]*) echo "health not a number: '$HEALTH'"; exit 1 ;; esac
+          [ "$CARD" = "gitgotchi-card.svg" ] || { echo "card-path was '$CARD'"; exit 1; }
+          grep -q '<svg' gitgotchi-card.svg
+
+      - name: the repo was never written to
+        shell: bash
+        run: |
+          set -euo pipefail
+          git diff --exit-code
+          [ ! -d .gitgotchi ] || { echo ".gitgotchi/ appeared in the working tree"; exit 1; }
+          # The card we asked for is the only thing allowed to appear.
+          unexpected="$(git status --porcelain | grep -v 'gitgotchi-card.svg' || true)"
+          [ -z "$unexpected" ] || { echo "unexpected changes:"; echo "$unexpected"; exit 1; }

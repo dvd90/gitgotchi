@@ -16,6 +16,7 @@ Usage:
   gitgotchi init          name your pet
   gitgotchi rename <name> rename your pet
   gitgotchi --json        machine-readable state (for status bars)
+  gitgotchi --report p    check in once; block on stdout, JSON to p
   gitgotchi --version     print the version
   gitgotchi --help        show this help
 
@@ -27,7 +28,11 @@ export interface Io {
 }
 
 /** Parse args and dispatch. Never exits non-zero (ambient principle). */
-export async function main(argv: string[], io: Io = { out: console.log }): Promise<number> {
+export async function main(
+  argv: string[],
+  io: Io = { out: console.log },
+  repoPath: string = process.cwd(),
+): Promise<number> {
   const [cmd, ...rest] = argv;
 
   if (cmd === '--version' || cmd === '-v') {
@@ -39,7 +44,6 @@ export async function main(argv: string[], io: Io = { out: console.log }): Promi
     return 0;
   }
 
-  const repoPath = process.cwd();
   if (cmd === '--json') {
     const { jsonDump } = await import('./commands.js');
     io.out(JSON.stringify(await jsonDump(repoPath)));
@@ -48,28 +52,53 @@ export async function main(argv: string[], io: Io = { out: console.log }): Promi
 
   switch (cmd) {
     case undefined:
+    case '--report':
+    case '--card':
     case 'status': {
+      const report = flagValue(argv, '--report');
+      const card = flagValue(argv, '--card');
+      if (report === MISSING || card === MISSING) {
+        const flag = report === MISSING ? '--report' : '--card';
+        io.out(`\`${flag}\` needs a file path, e.g. \`gitgotchi ${flag} out\`.`);
+        return 0;
+      }
       const { oneShot } = await import('./ui/launch.js');
-      await oneShot(repoPath);
+      await oneShot(repoPath, io, { report, card });
       return 0;
     }
     case 'watch': {
+      const interval = intervalOf(rest);
+      if ('error' in interval) {
+        io.out(interval.error);
+        return 0;
+      }
       const { watch } = await import('./ui/launch.js');
-      await watch(repoPath, intervalOf(rest));
+      await watch(repoPath, interval.seconds, io);
       return 0;
     }
     case 'card': {
+      const out = flagValue(rest, '--out', '-o');
+      if (out === MISSING) {
+        io.out('`--out`/`-o` needs a path, or `-` for stdout. Try: gitgotchi card -o card.svg');
+        return 0;
+      }
       const { basename } = await import('node:path');
-      const { load } = await import('./state/store.js');
-      const { exportCard } = await import('./share/export.js');
+      const { collectAndAdvance } = await import('./core/session.js');
+      const { buildCardSvg, cardSeed } = await import('./share/card.js');
       const clock = Date.now;
-      const state = await load(repoPath, clock);
-      const res = await exportCard(
-        state,
-        { repoName: basename(repoPath), clock, seed: state.history.at(-1)?.timestamp ?? 0 },
-        { out: outOf(rest), png: rest.includes('--png') },
-      );
-      res.messages.forEach(io.out);
+      // A card is a check-in: collect fresh signals so it never shows stale vitals.
+      const state = await collectAndAdvance(repoPath, { clock });
+      const meta = { repoName: basename(repoPath), clock, seed: cardSeed(state) };
+
+      if (out === '-') {
+        io.out(buildCardSvg(state, meta));
+        return 0;
+      }
+      const { exportCard } = await import('./share/export.js');
+      const res = await exportCard(state, meta, { out, png: rest.includes('--png') });
+      // Not `forEach(io.out)`: forEach also passes index and array, and the
+      // default io is console.log, which happily prints all three.
+      res.messages.forEach((message) => io.out(message));
       return 0;
     }
     case 'rename': {
@@ -98,15 +127,30 @@ export async function main(argv: string[], io: Io = { out: console.log }): Promi
   }
 }
 
-function intervalOf(args: string[]): number {
-  const i = args.findIndex((a) => a === '--interval' || a === '-i');
-  const raw = i >= 0 ? Number(args[i + 1]) : 60;
-  return Number.isFinite(raw) && raw > 0 ? raw : 60;
+/** A flag was given but its value was another flag or the end of argv. */
+const MISSING = Symbol('missing-flag-value');
+
+function flagValue(args: string[], ...names: string[]): string | undefined | typeof MISSING {
+  const i = args.findIndex((a) => names.includes(a));
+  if (i < 0) return undefined;
+  const value = args[i + 1];
+  // `-` is a real value (stdout); any other leading dash is the next flag.
+  return value === undefined || (value.startsWith('-') && value !== '-') ? MISSING : value;
 }
 
-function outOf(args: string[]): string | undefined {
-  const i = args.findIndex((a) => a === '--out' || a === '-o');
-  return i >= 0 ? args[i + 1] : undefined;
+const MIN_INTERVAL = 10;
+
+function intervalOf(args: string[]): { seconds: number } | { error: string } {
+  const raw = flagValue(args, '--interval', '-i');
+  if (raw === MISSING)
+    return { error: '`--interval`/`-i` needs a number of seconds, e.g. `-i 30`.' };
+  if (raw === undefined) return { seconds: 60 };
+
+  const seconds = Number(raw);
+  if (!Number.isFinite(seconds) || seconds <= 0) {
+    return { error: `"${raw}" isn't a number of seconds. Try: gitgotchi watch -i 30` };
+  }
+  return { seconds: Math.max(MIN_INTERVAL, seconds) };
 }
 
 /**

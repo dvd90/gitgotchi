@@ -79,7 +79,24 @@ node "$GG" | cat                 # non-TTY: plain block, no color/animation
 
 ```bash
 node "$GG" totally-bogus; echo "exit=$?"      # friendly line, exit=0 (never non-zero)
-echo '{bad json' > "$d/.gitgotchi/state.json"
-node "$GG"; ls "$d/.gitgotchi/"               # recovers to egg, keeps state.json.bak
-cat "$d/.gitignore"                           # contains .gitgotchi/ (added automatically)
+
+# State lives outside the repo. Point it somewhere disposable to poke at it:
+export GITGOTCHI_STATE_DIR="$(mktemp -d)"
+node "$GG" >/dev/null
+slot="$(ls "$GITGOTCHI_STATE_DIR")"
+echo '{bad json' > "$GITGOTCHI_STATE_DIR/$slot/state.json"
+node "$GG"; ls "$GITGOTCHI_STATE_DIR/$slot"   # recovers to egg, keeps state.json.bak
+
+git -C "$d" status --porcelain                # empty: the repo is never written to
+ls -a "$d" | grep -c .gitgotchi || true       # 0: no state dir inside the repo
+```
+
+## One run, one check-in
+
+```bash
+node "$GG" --report pet.json --card pet.svg   # block on stdout, JSON + SVG on disk
+jq .lifetime.checkIns pet.json                # goes up by exactly 1 per invocation
+node "$GG" card -o - | head -1                # SVG straight to stdout
+node "$GG" card -o; echo "exit=$?"            # friendly line about -o, exit=0
+node "$GG" watch -i nope; echo "exit=$?"      # friendly line about -i, exit=0
 ```

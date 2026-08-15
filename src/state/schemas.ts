@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { safeName } from './name.js';
 import type { PetState, Snapshot, VitalStats } from './types.js';
 
 const vital = z.number().min(0).max(100);
@@ -32,7 +33,12 @@ export const SnapshotSchema = z
 
 export const PetStateSchema = z.object({
   schemaVersion: z.literal(1),
-  name: z.string(),
+  // Sanitize at the persistence boundary: covers `rename` input and a
+  // hand-edited state.json alike, so nothing downstream has to re-check.
+  name: z
+    .string()
+    .transform(safeName)
+    .transform((n) => n || 'Byte'),
   species: z.string(),
   stage: StageSchema,
   born: z.number(),

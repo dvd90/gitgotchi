@@ -1,9 +1,9 @@
-import { mkdtemp, readFile, rm, writeFile, mkdir } from 'node:fs/promises';
+import { mkdtemp, readdir, readFile, rm, writeFile, mkdir } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
-import { load, save, statePaths } from '../../src/state/store.js';
+import { hasState, load, save, statePaths } from '../../src/state/store.js';
 import { pickSpecies } from '../../src/engine/evolution.js';
 import type { PetState } from '../../src/state/types.js';
 
@@ -106,30 +106,96 @@ describe('store', () => {
     expect(await readFile(file, 'utf8')).toBe(before); // unchanged
   });
 
-  describe('.gitignore handling', () => {
-    const entry = '.gitgotchi/';
-    it('absent → created with the entry', async () => {
+  describe('state location', () => {
+    it('save writes outside the repo and leaves the working tree untouched', async () => {
       const repo = await makeRepo();
+      const before = await readdir(repo);
       await save(repo, await load(repo, clock));
-      expect(await readFile(join(repo, '.gitignore'), 'utf8')).toContain(entry);
+
+      expect(await readdir(repo)).toEqual(before);
+      expect(statePaths(repo).file.startsWith(resolve(repo))).toBe(false);
+      expect(existsSync(statePaths(repo).file)).toBe(true);
     });
 
-    it('present without entry → appended once; called twice → still one', async () => {
+    it('never creates or edits the repo .gitignore', async () => {
       const repo = await makeRepo();
-      await writeFile(join(repo, '.gitignore'), 'node_modules/\n');
-      await save(repo, await load(repo, clock));
-      await save(repo, await load(repo, clock));
-      const gi = await readFile(join(repo, '.gitignore'), 'utf8');
-      expect(gi.match(/\.gitgotchi\//g)).toHaveLength(1);
-      expect(gi).toContain('node_modules/');
-    });
-
-    it('present with entry → byte-for-byte unchanged', async () => {
-      const repo = await makeRepo();
-      const gi = 'dist/\n.gitgotchi/\n';
+      const gi = 'node_modules/\n';
       await writeFile(join(repo, '.gitignore'), gi);
       await save(repo, await load(repo, clock));
+
       expect(await readFile(join(repo, '.gitignore'), 'utf8')).toBe(gi);
+    });
+
+    it('is stable per repo path and distinct between repos', async () => {
+      const a = await makeRepo();
+      const b = await makeRepo();
+      expect(statePaths(a).file).toBe(statePaths(a).file);
+      expect(statePaths(a).file).not.toBe(statePaths(b).file);
+    });
+
+    it('two repos with the same basename get different slots', async () => {
+      const parentA = await makeRepo();
+      const parentB = await makeRepo();
+      const a = join(parentA, 'api');
+      const b = join(parentB, 'api');
+      await mkdir(a, { recursive: true });
+      await mkdir(b, { recursive: true });
+      expect(statePaths(a).dir).not.toBe(statePaths(b).dir);
+    });
+
+    it('GITGOTCHI_STATE_DIR is used verbatim as the state root', async () => {
+      const repo = await makeRepo();
+      const root = await makeRepo();
+      expect(statePaths(repo, { GITGOTCHI_STATE_DIR: root }).dir.startsWith(root)).toBe(true);
+    });
+
+    it('XDG_STATE_HOME gets a gitgotchi segment', async () => {
+      const repo = await makeRepo();
+      const dir = statePaths(repo, { XDG_STATE_HOME: '/xdg' }).dir;
+      expect(dir.startsWith(join('/xdg', 'gitgotchi'))).toBe(true);
+    });
+
+    it('reads a legacy in-repo state file, then saves to the new location', async () => {
+      const repo = await makeRepo();
+      const legacy = join(repo, '.gitgotchi', 'state.json');
+      await mkdir(join(repo, '.gitgotchi'), { recursive: true });
+      const original = { ...(await load(repo, clock)), name: 'Legacy' };
+      await writeFile(legacy, JSON.stringify(original));
+
+      expect((await load(repo, clock)).name).toBe('Legacy');
+
+      await save(repo, await load(repo, clock));
+      expect(existsSync(statePaths(repo).file)).toBe(true);
+      expect((await load(repo, clock)).name).toBe('Legacy');
+    });
+
+    it('external state wins over a stale legacy file', async () => {
+      const repo = await makeRepo();
+      await mkdir(join(repo, '.gitgotchi'), { recursive: true });
+      const base = await load(repo, clock);
+      await writeFile(
+        join(repo, '.gitgotchi', 'state.json'),
+        JSON.stringify({ ...base, name: 'Old' }),
+      );
+      await save(repo, { ...base, name: 'New' });
+
+      expect((await load(repo, clock)).name).toBe('New');
+    });
+  });
+
+  describe('hasState', () => {
+    it('false for an untouched repo, true after a save', async () => {
+      const repo = await makeRepo();
+      expect(hasState(repo)).toBe(false);
+      await save(repo, await load(repo, clock));
+      expect(hasState(repo)).toBe(true);
+    });
+
+    it('true when only a legacy in-repo file exists', async () => {
+      const repo = await makeRepo();
+      await mkdir(join(repo, '.gitgotchi'), { recursive: true });
+      await writeFile(join(repo, '.gitgotchi', 'state.json'), '{}');
+      expect(hasState(repo)).toBe(true);
     });
   });
 });

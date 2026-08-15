@@ -29,6 +29,7 @@ npx gitgotchi
 - [Life stages](#life-stages)
 - [How it works](#how-it-works)
 - [The share card](#the-share-card)
+- [In GitHub Actions](#in-github-actions)
 - [FAQ](#faq)
 - [Development](#development)
 
@@ -41,6 +42,15 @@ npx gitgotchi card     # export a share card SVG (add --png if you have sharp)
 npx gitgotchi init     # name your pet
 npx gitgotchi rename Pixel
 npx gitgotchi --json   # machine-readable state, for status bars
+```
+
+One run is one check-in. `--report pet.json` and `--card pet.svg` are extra
+renderings of that same check-in, so scripts can have the numbers, the picture,
+and the human block without the pet ageing three times:
+
+```bash
+npx gitgotchi --report pet.json --card pet.svg
+npx gitgotchi card -o -   # SVG straight to stdout
 ```
 
 Zero config. Runs in any git repo using only local signals (git + grep) in a few
@@ -117,14 +127,95 @@ mood and stage.
 ## The share card
 
 `gitgotchi card` renders a 1200×630 SVG of your pet + stats — the thing you post.
-It's deterministic (same state → identical bytes) and needs no browser. Add
-`--png` to rasterize via `sharp` if you have it installed; otherwise you get the
-SVG and a friendly note.
+It needs no browser, and it's deterministic: the flavor line is seeded by the
+pet's condition rather than the clock, so re-rendering an unchanged pet gives
+byte-identical output. Add `--png` to rasterize via `sharp` if you have it
+installed; otherwise you get the SVG and a friendly note.
+
+## In GitHub Actions
+
+The action checks in on your pet and puts it in the **job summary** — nothing is
+committed, nothing is pushed, and the working tree is never written to.
+
+```yaml
+- uses: actions/checkout@v4
+  with:
+    fetch-depth: 0 # the pet reads commit history
+- uses: dvd90/gitgotchi@v1
+```
+
+That's the whole thing. `actions/cache` keeps the pet alive between runs, so it
+actually grows up instead of hatching every time.
+
+**Keep the card as a downloadable artifact:**
+
+```yaml
+- uses: dvd90/gitgotchi@v1
+  id: pet
+  with:
+    card: gitgotchi-card.svg
+- uses: actions/upload-artifact@v4
+  with:
+    name: gitgotchi-card
+    path: ${{ steps.pet.outputs.card-path }}
+```
+
+**Commit the card to a branch** — opt in explicitly, since this is the one
+workflow that writes:
+
+```yaml
+permissions:
+  contents: write
+steps:
+  - uses: actions/checkout@v4
+    with: { fetch-depth: 0 }
+  - uses: dvd90/gitgotchi@v1
+    with:
+      card: .github/gitgotchi-card.svg
+  - run: |
+      git config user.name "gitgotchi"
+      git config user.email "gitgotchi@users.noreply.github.com"
+      git add .github/gitgotchi-card.svg
+      git diff --staged --quiet || git commit -m "chore: update gitgotchi card"
+      git push
+```
+
+The card is seeded by the pet's condition, not by when you looked, so an
+unchanged pet renders identical bytes and `git diff --staged --quiet` skips the
+commit. The day counter still ticks, so expect roughly one commit a day rather
+than one per push.
+
+### Inputs
+
+| Input          | Default               | What it does                                                  |
+| -------------- | --------------------- | ------------------------------------------------------------- |
+| `path`         | `.`                   | Repository directory to check in on                           |
+| `version`      | `latest`              | npm version to run; `local` builds the checked-out copy       |
+| `cache`        | `true`                | Persist the pet between runs via `actions/cache`              |
+| `summary`      | `true`                | Write the pet to the job summary                              |
+| `card`         | _(none)_              | Workspace-relative path for the card SVG                      |
+| `github-token` | `${{ github.token }}` | Read Actions status; needs `actions: read`, pass `''` to skip |
+
+### Outputs
+
+`name`, `species`, `stage`, `mood`, `health`, `hunger`, `hygiene`, `social`,
+`report` (path to the full state JSON), `card-path`.
+
+```yaml
+- if: steps.pet.outputs.mood == 'critical'
+  run: echo "the repo is not okay"
+```
 
 ## FAQ
 
 **Does it send my data anywhere?** No. No account, no server, no telemetry.
-State lives in `.gitgotchi/state.json` (added to your `.gitignore` automatically).
+
+**Does it touch my repo?** No. Gitgotchi only reads. Your pet lives outside the
+working tree, under `$XDG_STATE_HOME/gitgotchi/` (`~/.local/state/gitgotchi/` by
+default, `%LOCALAPPDATA%\gitgotchi\` on Windows), keyed by the repo's path. Set
+`GITGOTCHI_STATE_DIR` to put it somewhere else. Pets from before 0.2 that live
+in `.gitgotchi/state.json` are picked up automatically and move on the next
+check-in; the old file is left alone and can be deleted.
 
 **Can it block or fail my build?** Never, by design. It always exits 0 and never
 lectures. Guilt is delivered exclusively through sad eyes.
