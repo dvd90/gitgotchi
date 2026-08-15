@@ -1,6 +1,6 @@
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { basename, join } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { initPet, jsonDump, renamePet } from '../src/commands.js';
 import { load } from '../src/state/store.js';
@@ -50,11 +50,11 @@ describe('management commands', () => {
   it('init falls back to the suggestion when the answer is blank', async () => {
     const repo = await tmp();
     const ask = vi.fn(async (_q: string, suggested: string) => {
-      expect(suggested).toBe(join(repo).split('/').pop()); // repo folder name
+      expect(suggested).toBe(basename(repo)); // repo folder name
       return '   ';
     });
     const pet = await initPet(repo, { ask, clock });
-    expect(pet.name).toBe(join(repo).split('/').pop());
+    expect(pet.name).toBe(basename(repo));
   });
 
   it('--json dump is valid against the PetState schema', async () => {
